@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-SEL
  */
 
+pub mod b1gmail;
 pub mod csv;
 pub mod detect;
 pub mod dms;
@@ -243,6 +244,7 @@ connectors! {
         Mailu => mailu, "mailu", Tier::Two;
         MailInABox => mailinabox, "mail-in-a-box", Tier::Two;
         Zimbra => zimbra, "zimbra", Tier::Two;
+        B1gMail => b1gmail, "b1gmail", Tier::Two;
         ExchangeOnPrem => exchange, "exchange", Tier::One;
     }
     gated {
@@ -275,6 +277,7 @@ impl Connector {
             | Connector::Mailu(_)
             | Connector::MailInABox(_)
             | Connector::Zimbra(_)
+            | Connector::B1gMail(_)
             | Connector::ExchangeOnPrem(_) => Ok(sample.pick(self.inventory(cx)?.principals)),
         }
     }
@@ -298,7 +301,9 @@ impl SourcePlan {
 
     pub fn reads_mail_over_imap(&self) -> bool {
         match self {
-            SourcePlan::Microsoft365(_) | SourcePlan::ExchangeOnPrem(_) => false,
+            SourcePlan::Microsoft365(_)
+            | SourcePlan::ExchangeOnPrem(_)
+            | SourcePlan::B1gMail(_) => false,
             SourcePlan::Google(plan) => plan.route == google::Route::Imap,
             SourcePlan::Dovecot(_)
             | SourcePlan::DockerMailserver(_)

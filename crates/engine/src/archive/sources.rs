@@ -59,6 +59,7 @@ source_kinds! {
     Settings => "settings", "Settings";
     Zimbra => "zimbra", "Zimbra";
     ZimbraFiles => "zimbra_files", "Zimbra Briefcase";
+    B1gMail => "b1gmail", "b1gMail";
 }
 
 impl SourceKind {

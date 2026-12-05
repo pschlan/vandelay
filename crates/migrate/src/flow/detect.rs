@@ -368,6 +368,7 @@ const fn system_label(system: SystemId) -> Option<Msg> {
         SystemId::MailInABox => Some(Msg::SystemMailInABox),
         SystemId::Zimbra => Some(Msg::SystemZimbra),
         SystemId::ExchangeOnPrem => Some(Msg::SystemExchange),
+        SystemId::B1gMail => Some(Msg::SystemB1gmail),
         _ => None,
     }
 }

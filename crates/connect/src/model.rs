@@ -100,6 +100,7 @@ pub enum Method {
     HostFiles,
     MailuExport,
     ZimbraAdmin,
+    B1gMailSql,
     #[cfg(feature = "synthetic")]
     Synthetic,
 }

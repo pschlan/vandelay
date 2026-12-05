@@ -160,6 +160,7 @@ impl<'a> Hosts<'a> {
                 plan.imap.as_ref().unwrap_or(&plan.url),
                 [plan.sieve.as_ref(), None],
             ),
+            SourcePlan::B1gMail(plan) => Some(Hosts::new(&plan.host, [None; MAX_HOSTS - 1])),
             SourcePlan::Microsoft365(_) => Some(Hosts::new(MICROSOFT, [None; MAX_HOSTS - 1])),
             SourcePlan::Google(_) => Some(Hosts::new(GOOGLE, [None; MAX_HOSTS - 1])),
             #[cfg(feature = "synthetic")]

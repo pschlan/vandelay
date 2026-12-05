@@ -72,6 +72,7 @@ The full documentation is at **[stalw.art/docs/migration](https://stalw.art/docs
 | Microsoft 365 | [Guide](https://stalw.art/docs/migration/sources/microsoft-365) |
 | Google Workspace | [Guide](https://stalw.art/docs/migration/sources/google-workspace) |
 | Any other IMAP server | [Guide](https://stalw.art/docs/migration/sources/imap) |
+| b1gMail | `vandelay import b1gmail` reads one MySQL database and its data directory |
 | Stalwart 0.15 and 0.16 | [Guide](https://stalw.art/docs/migration/sources/stalwart/) |
 
 The target is Stalwart 1.2 or later.

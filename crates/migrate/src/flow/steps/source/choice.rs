@@ -67,6 +67,10 @@ pub const SYSTEMS: &[ChoiceSpec] = &[
         name: "exchange",
         label: Msg::SystemExchange,
     },
+    ChoiceSpec {
+        name: "b1gmail",
+        label: Msg::SystemB1gmail,
+    },
 ];
 
 pub const CLEARTEXT: &[ChoiceSpec] = &[

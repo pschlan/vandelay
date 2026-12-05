@@ -218,6 +218,11 @@ impl SourcePlan {
                 .host(plan.host.as_ref()),
             SourcePlan::Microsoft365(plan) => identity.text("tenant", plan.tenant.as_str()),
             SourcePlan::Google(plan) => identity.text("route", plan.route.name()),
+            SourcePlan::B1gMail(plan) => identity
+                .text("host", &plan.host)
+                .text("database", &plan.database)
+                .text("prefix", &plan.prefix)
+                .path("data", &plan.data),
             #[cfg(feature = "synthetic")]
             SourcePlan::Synthetic(plan) => identity.text("seed", &plan.seed.to_string()),
         }

@@ -39,6 +39,7 @@ hashify.workspace = true
 memchr.workspace = true
 psl.workspace = true
 smallvec.workspace = true
+mysql.workspace = true
 
 [dev-dependencies]
 mockito.workspace = true

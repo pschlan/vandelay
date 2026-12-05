@@ -45,6 +45,7 @@ chrono-tz = { version = "0.10.4", default-features = false }
 hashify = "0.3.2"
 hickory-proto = "0.26.4"
 memchr = "2.8.3"
+mysql = { version = "26", default-features = false, features = ["minimal", "rustls-tls"] }
 rasn = "0.30.0"
 rasn-ldap = "0.30.0"
 phc = { version = "0.6.1", default-features = false }

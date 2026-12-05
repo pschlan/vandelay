@@ -70,6 +70,7 @@ impl<'a> AskSlot<'a> {
                 let label = match system {
                     SystemId::ExchangeOnPrem => Msg::AskServiceAccountPassword,
                     SystemId::Zimbra => Msg::AskAdminPassword,
+                    SystemId::B1gMail => Msg::AskMysqlPassword,
                     _ => Msg::AskMasterPassword,
                 };
                 AskSlot {

@@ -109,7 +109,8 @@ impl ImportRun {
             | SourceKind::Google
             | SourceKind::Settings
             | SourceKind::Zimbra
-            | SourceKind::ZimbraFiles => Error::from(e),
+            | SourceKind::ZimbraFiles
+            | SourceKind::B1gMail => Error::from(e),
         }
     }
 
@@ -120,7 +121,8 @@ impl ImportRun {
             | SourceKind::Maildir
             | SourceKind::ManageSieve
             | SourceKind::Takeout
-            | SourceKind::LocalDav => {
+            | SourceKind::LocalDav
+            | SourceKind::B1gMail => {
                 format!(
                     "archive already records {kind} source {url} / {account}; \
                      re-run with --allow-source-change or use a fresh archive"

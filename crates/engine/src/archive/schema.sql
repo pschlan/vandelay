@@ -286,6 +286,18 @@ CREATE TABLE IF NOT EXISTS sync_id_zimbra (
     UNIQUE (source_id, type_name, local_id)
 );
 
+CREATE TABLE IF NOT EXISTS sync_id_b1gmail (
+    source_id      INTEGER NOT NULL REFERENCES sources(id) ON DELETE CASCADE,
+    type_name      TEXT    NOT NULL CHECK (type_name IN (
+                                              'mailbox','email',
+                                              'addressbook','contactcard',
+                                              'identity','sievescript')),
+    source_obj_id  TEXT    NOT NULL,
+    local_id       INTEGER NOT NULL,
+    PRIMARY KEY (source_id, type_name, source_obj_id),
+    UNIQUE (source_id, type_name, local_id)
+);
+
 CREATE TABLE IF NOT EXISTS sync_id_settings (
     source_id   INTEGER NOT NULL REFERENCES sources(id) ON DELETE CASCADE,
     type_name   TEXT    NOT NULL,

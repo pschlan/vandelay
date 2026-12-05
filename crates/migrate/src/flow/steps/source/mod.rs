@@ -66,6 +66,12 @@ pub struct SourceDraft {
     pub admin_password: Option<SecretRef>,
     pub nextcloud: Option<Url>,
     pub storage_root: Option<PathBuf>,
+    pub mysql_host: Option<Box<str>>,
+    pub mysql_port: Option<u16>,
+    pub mysql_user: Option<Box<str>>,
+    pub mysql_database: Option<Box<str>>,
+    pub mysql_prefix: Option<Box<str>>,
+    pub mysql_tls: Option<bool>,
     pub mail_soap: Option<Url>,
     pub ews: Option<Url>,
     pub service_user: Option<Box<str>>,
@@ -119,6 +125,17 @@ impl SourceDraft {
                 return draft;
             }
             SourcePlan::Mailcow(mailcow) => mailcow.tls,
+            SourcePlan::B1gMail(plan) => {
+                draft.mysql_host = Some(plan.host.clone().into_boxed_str());
+                draft.mysql_port = Some(plan.port);
+                draft.mysql_user = Some(plan.user.clone().into_boxed_str());
+                draft.master_password = Some(plan.password.clone());
+                draft.mysql_database = Some(plan.database.clone().into_boxed_str());
+                draft.mysql_prefix = Some(plan.prefix.clone().into_boxed_str());
+                draft.mysql_tls = Some(plan.tls);
+                draft.storage_root = Some(plan.data.clone());
+                return draft;
+            }
             #[cfg(feature = "synthetic")]
             SourcePlan::Synthetic(_) => return draft,
         };
@@ -252,6 +269,7 @@ impl SourceDraft {
                 None
             }
             SourcePlan::Microsoft365(_) => return draft,
+            SourcePlan::B1gMail(_) => return draft,
             SourcePlan::Google(_) => return draft,
             #[cfg(feature = "synthetic")]
             SourcePlan::Synthetic(_) => return draft,
@@ -351,6 +369,7 @@ impl SourceDraft {
             || self.is_iredmail()
             || self.is_modoboa()
             || self.is_miab()
+            || self.is_b1gmail()
     }
 
     pub fn has_sql(&self) -> bool {
@@ -365,8 +384,16 @@ impl SourceDraft {
         self.system == Some(SystemId::Google)
     }
 
+    pub fn is_b1gmail(&self) -> bool {
+        self.system == Some(SystemId::B1gMail)
+    }
+
+    pub fn shows_data_dir(&self) -> bool {
+        self.is_miab() || self.is_b1gmail()
+    }
+
     pub fn is_mail_server(&self) -> bool {
-        !self.is_m365() && !self.is_google() && !self.is_exchange()
+        !self.is_m365() && !self.is_google() && !self.is_exchange() && !self.is_b1gmail()
     }
 
     pub fn has_master_login(&self) -> bool {
@@ -471,6 +498,11 @@ impl SourceDraft {
             self.sql_database.get_or_insert_default();
         }
         self.route.get_or_insert_default();
+        if self.is_b1gmail() {
+            self.mysql_port.get_or_insert(3306);
+            self.mysql_prefix.get_or_insert_with(|| "bm60_".into());
+            self.mysql_tls.get_or_insert(false);
+        }
     }
 
     pub fn check(plan: &Plan, issues: &mut Vec<Issue>) {

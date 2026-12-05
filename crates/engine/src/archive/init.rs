@@ -11,7 +11,7 @@ use rusqlite::Connection;
 use crate::archive::{Archive, ArchiveError, BUSY_TIMEOUT};
 
 pub(super) const SCHEMA_SQL: &str = include_str!("schema.sql");
-pub(super) const SCHEMA_VERSION: i64 = 9;
+pub(super) const SCHEMA_VERSION: i64 = 10;
 pub(super) const MIN_COMPATIBLE: i64 = 3;
 
 impl Archive {

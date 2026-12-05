@@ -472,9 +472,8 @@ impl Plan {
             Some(SourcePlan::ExchangeOnPrem(plan)) => {
                 (None, None, Cleartext::Forbid, Some(&plan.tls))
             }
-            Some(SourcePlan::Microsoft365(_) | SourcePlan::Google(_)) | None => {
-                (None, None, Cleartext::Forbid, None)
-            }
+            Some(SourcePlan::Microsoft365(_) | SourcePlan::Google(_) | SourcePlan::B1gMail(_))
+            | None => (None, None, Cleartext::Forbid, None),
             #[cfg(feature = "synthetic")]
             Some(SourcePlan::Synthetic(_)) => (None, None, Cleartext::Forbid, None),
         };

@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-SEL
  */
 
+pub mod b1gmail;
 pub mod dav;
 pub mod ews;
 pub mod gmail;

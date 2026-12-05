@@ -331,6 +331,7 @@ fn run_imports(
 fn mail_kind(import: &Import) -> Option<SourceKind> {
     match import {
         Import::Imap(_) => Some(SourceKind::Imap),
+        Import::B1gMail(_) => Some(SourceKind::B1gMail),
         Import::Gmail(_) => Some(SourceKind::Gmail),
         Import::Zimbra(import) => Some(import.content.kind()),
         Import::Jmap(_)
@@ -383,6 +384,7 @@ impl DataPlan {
                     (&mut import.include, &mut import.exclude)
                 }
                 Import::Maildir(import) => (&mut import.include, &mut import.exclude),
+                Import::B1gMail(import) => (&mut import.include, &mut import.exclude),
                 Import::Gmail(import) => {
                     self.exclude_special(&mut import.exclude_special);
                     (&mut import.include, &mut import.exclude)

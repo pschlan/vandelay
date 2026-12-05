@@ -494,7 +494,37 @@ fields! {
         SourceStorageRoot {
             key: "source.storage_root", flag: "storage-root", kind: Kind::Path,
             label: FieldSourceStorageRoot, help: FieldSourceStorageRootHelp, required: false, advanced: true,
-            leaf: storage_root, visible: SourceDraft::is_miab, get: Value::path, set: Value::to_path,
+            leaf: storage_root, visible: SourceDraft::shows_data_dir, get: Value::path, set: Value::to_path,
+        }
+        SourceMysqlHost {
+            key: "source.mysql.host", flag: "mysql-host", kind: Kind::Text { max: 253 },
+            label: FieldSourceMysqlHost, help: FieldSourceMysqlHostHelp, required: true, advanced: false,
+            leaf: mysql_host, visible: SourceDraft::is_b1gmail, get: Value::text, set: Value::to_text,
+        }
+        SourceMysqlPort {
+            key: "source.mysql.port", flag: "mysql-port", kind: Kind::Number { min: 1, max: u16::MAX as i64 },
+            label: FieldSourceMysqlPort, help: FieldSourceMysqlPortHelp, required: false, advanced: false,
+            leaf: mysql_port, visible: SourceDraft::is_b1gmail, get: Value::number, set: Value::to_number,
+        }
+        SourceMysqlUser {
+            key: "source.mysql.user", flag: "mysql-user", kind: Kind::Text { max: 80 },
+            label: FieldSourceMysqlUser, help: FieldSourceMysqlUserHelp, required: true, advanced: false,
+            leaf: mysql_user, visible: SourceDraft::is_b1gmail, get: Value::text, set: Value::to_text,
+        }
+        SourceMysqlDatabase {
+            key: "source.mysql.database", flag: "mysql-database", kind: Kind::Text { max: 64 },
+            label: FieldSourceMysqlDatabase, help: FieldSourceMysqlDatabaseHelp, required: true, advanced: false,
+            leaf: mysql_database, visible: SourceDraft::is_b1gmail, get: Value::text, set: Value::to_text,
+        }
+        SourceMysqlPrefix {
+            key: "source.mysql.prefix", flag: "mysql-prefix", kind: Kind::Text { max: 32 },
+            label: FieldSourceMysqlPrefix, help: FieldSourceMysqlPrefixHelp, required: false, advanced: true,
+            leaf: mysql_prefix, visible: SourceDraft::is_b1gmail, get: Value::text, set: Value::to_text,
+        }
+        SourceMysqlTls {
+            key: "source.mysql.tls", flag: "mysql-tls", kind: Kind::Bool,
+            label: FieldSourceMysqlTls, help: FieldSourceMysqlTlsHelp, required: false, advanced: true,
+            leaf: mysql_tls, visible: SourceDraft::is_b1gmail, get: Value::flag, set: Value::to_bool,
         }
         SourceZimbraMail {
             key: "source.mail", flag: "mail-url", kind: Kind::Url(UrlKind::Web),
@@ -768,6 +798,7 @@ impl StepDraft {
             (StepDraft::SourceAccess(draft), FieldId::SourceMasterPassword) => {
                 draft.needs_master_password()
             }
+            (StepDraft::SourceAccess(draft), FieldId::SourceStorageRoot) => draft.is_b1gmail(),
             _ => field.spec().required,
         }
     }

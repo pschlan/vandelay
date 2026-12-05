@@ -12,7 +12,7 @@ use vandelay_connect::mailinabox::{self, NextcloudPlan};
 use vandelay_connect::microsoft::{self, AppCredentialRef, CertificateRef};
 use vandelay_connect::plan::{HostAccessPlan, MasterUser, SecretRef, TlsTrust};
 use vandelay_connect::{SourcePlan, SystemId};
-use vandelay_connect::{dms, exchange, google, imap, mailcow, mailu, modoboa, zimbra};
+use vandelay_connect::{b1gmail, dms, exchange, google, imap, mailcow, mailu, modoboa, zimbra};
 
 use super::{HostKind, SourceDraft};
 use crate::flow::error::{FieldError, FlowError};
@@ -29,6 +29,9 @@ impl SourceDraft {
         }
         if self.is_exchange() {
             return self.build_exchange_into(plan);
+        }
+        if self.is_b1gmail() {
+            return self.build_b1gmail_into(plan);
         }
         let imap_url = self.imap.ok_or(FieldId::SourceImap)?;
         let (master, master_password) = match self.master_name {
@@ -400,6 +403,28 @@ fn exclusive(other: FieldId) -> FlowError {
     FlowError::Exclusive {
         field: FieldId::SourceUserAddress,
         other,
+    }
+}
+
+impl SourceDraft {
+    fn build_b1gmail_into(self, plan: &mut Plan) -> Result<(), FlowError> {
+        plan.source = Some(SourcePlan::B1gMail(b1gmail::Plan {
+            host: self.mysql_host.ok_or(FieldId::SourceMysqlHost)?.into(),
+            port: self.mysql_port.unwrap_or(3306),
+            user: self.mysql_user.ok_or(FieldId::SourceMysqlUser)?.into(),
+            password: self.master_password.ok_or(FieldId::SourceMasterPassword)?,
+            database: self
+                .mysql_database
+                .ok_or(FieldId::SourceMysqlDatabase)?
+                .into(),
+            prefix: self
+                .mysql_prefix
+                .map(String::from)
+                .unwrap_or_else(|| "bm60_".to_owned()),
+            data: self.storage_root.ok_or(FieldId::SourceStorageRoot)?,
+            tls: self.mysql_tls.unwrap_or(false),
+        }));
+        Ok(())
     }
 }
 

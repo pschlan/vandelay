@@ -5,6 +5,7 @@
  */
 
 mod auth;
+mod b1gmail;
 mod dav;
 mod ews;
 mod export;
@@ -28,6 +29,7 @@ use std::path::PathBuf;
 use clap::{Command as ClapCommand, CommandFactory, FromArgMatches, Parser, Subcommand};
 use regex::Regex;
 
+use self::b1gmail::B1gMailImportArgs;
 use self::dav::DavImportArgs;
 use self::ews::ExchangeEwsImportArgs;
 use self::export::{ExportArgs, PrunePrompt};
@@ -108,6 +110,8 @@ enum Source {
     Managesieve(Box<ManageSieveImportArgs>),
     #[command(about = "Local Maildir++ tree")]
     Maildir(Box<MaildirImportArgs>),
+    #[command(about = "b1gMail database and data directory", name = "b1gmail")]
+    B1gmail(Box<B1gMailImportArgs>),
     #[command(about = "Google Takeout (or any mbox/ics/vcf directory tree)")]
     Takeout(Box<TakeoutImportArgs>),
     #[command(about = "MS Exchange via EWS (SOAP/XML)", name = "exchange-ews")]
@@ -303,6 +307,7 @@ impl Source {
             Source::Webdav(args) => args.resolve(DavKindArg::Webdav),
             Source::Managesieve(args) => args.resolve(),
             Source::Maildir(args) => args.resolve(),
+            Source::B1gmail(args) => args.resolve(),
             Source::Takeout(args) => args.resolve(),
             Source::ExchangeEws(args) => args.resolve(),
             Source::ExchangeGraph(args) => args.resolve(),
