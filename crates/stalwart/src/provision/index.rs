@@ -83,6 +83,7 @@ pub struct IndexedPrincipal {
     pub aliases: Vec<EmailAlias>,
     pub description: Option<Box<str>>,
     pub quota: Option<u64>,
+    pub identity_quota: Option<u32>,
     pub created_at: Option<OffsetDateTime>,
     pub detail: Detail,
 }
@@ -308,6 +309,7 @@ impl TargetIndex {
             aliases: row.aliases.0,
             description: row.description,
             quota: row.quotas.max_disk_quota,
+            identity_quota: row.quotas.max_email_identities,
             created_at: row.created_at,
             detail,
         });
@@ -322,6 +324,7 @@ impl TargetIndex {
             aliases: row.aliases.0,
             description: row.description,
             quota: None,
+            identity_quota: None,
             created_at: None,
             detail: Detail::List {
                 recipients: row.recipients.0,

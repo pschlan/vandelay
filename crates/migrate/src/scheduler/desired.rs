@@ -545,6 +545,9 @@ impl<'a> Builder<'a> {
                 Default::default()
             },
             quota: principal.quota.filter(|_| self.provisioning.quotas),
+            identity_quota: principal
+                .identity_quota
+                .filter(|_| self.provisioning.quotas),
         }
     }
 

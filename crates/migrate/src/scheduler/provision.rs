@@ -87,6 +87,7 @@ pub struct SnapPrincipal {
     pub display: Option<Box<str>>,
     pub aliases: Vec<EmailAddress>,
     pub quota: Option<u64>,
+    pub identity_quota: Option<u32>,
     pub password_scheme: Option<Box<str>>,
     pub disabled: bool,
     pub extras: PrincipalExtras,
@@ -227,6 +228,7 @@ const PRINCIPAL_COLUMNS: &str = "p.kind, p.address, p.display_name, p.aliases, p
 impl SnapPrincipal {
     fn read(row: &Row<'_>, first: usize) -> Result<SnapPrincipal, ProjectError> {
         let aliases: Vec<String> = json(&row.get::<_, String>(first + 3)?, "principals.aliases")?;
+        let extras: PrincipalExtras = json(&row.get::<_, String>(first + 6)?, "principals.extras")?;
         Ok(SnapPrincipal {
             kind: row.get::<_, String>(first)?.into_boxed_str(),
             address: address(&row.get::<_, String>(first + 1)?, "principals.address")?,
@@ -240,10 +242,11 @@ impl SnapPrincipal {
             quota: row
                 .get::<_, Option<i64>>(first + 4)?
                 .and_then(|quota| u64::try_from(quota).ok()),
+            identity_quota: extras.max_identities,
             password_scheme: row
                 .get::<_, Option<String>>(first + 5)?
                 .map(String::into_boxed_str),
-            extras: json(&row.get::<_, String>(first + 6)?, "principals.extras")?,
+            extras,
             disabled: row.get(first + 7)?,
         })
     }

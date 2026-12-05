@@ -237,6 +237,7 @@ impl<'p, 'a> Run<'p, 'a> {
             aliases: List(aliases),
             quotas: Quotas {
                 max_disk_quota: spec.quota,
+                max_email_identities: spec.identity_quota,
             },
             email_address: None,
             created_at: None,
@@ -292,6 +293,11 @@ impl<'p, 'a> Run<'p, 'a> {
                 && found.quota != Some(quota)
             {
                 patch.insert("quotas/maxDiskQuota".into(), json!(quota));
+            }
+            if let Some(quota) = spec.identity_quota
+                && found.identity_quota != Some(quota)
+            {
+                patch.insert("quotas/maxEmailIdentities".into(), json!(quota));
             }
         }
         self.alias_patch(slot, &spec.address, &spec.aliases, found, patch, dropped)

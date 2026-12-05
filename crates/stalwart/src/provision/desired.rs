@@ -263,6 +263,7 @@ pub struct PrincipalSpec {
     pub display: Option<Box<str>>,
     pub aliases: SmallVec<[EmailAddress; 2]>,
     pub quota: Option<u64>,
+    pub identity_quota: Option<u32>,
 }
 
 #[derive(Debug, Clone)]

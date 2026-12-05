@@ -219,6 +219,7 @@ pub struct Principal {
     pub size: Option<u64>,
     pub items: Option<u64>,
     pub quota: Option<u64>,
+    pub identity_quota: Option<u32>,
     pub disabled: bool,
     pub password: PasswordSource,
 }
@@ -235,6 +236,7 @@ impl Principal {
             size: None,
             items: None,
             quota: None,
+            identity_quota: None,
             disabled: false,
             password: PasswordSource::None,
         }

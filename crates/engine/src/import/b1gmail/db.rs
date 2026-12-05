@@ -24,6 +24,8 @@ pub struct DirectoryAccount {
     pub display: String,
     pub disabled: bool,
     pub quota: Option<u64>,
+    /// Stalwart identity cap: the group's alias limit, plus the account address.
+    pub identity_quota: Option<u32>,
     pub aliases: Vec<String>,
 }
 
@@ -440,7 +442,7 @@ impl Db {
             .conn
             .query_map(
                 format!(
-                    "SELECT u.id, u.email, u.absendername, u.gesperrt, g.storage
+                    "SELECT u.id, u.email, u.absendername, u.gesperrt, g.storage, g.aliase
                      FROM {users} u LEFT JOIN {groups} g ON g.id = u.gruppe
                      ORDER BY u.id"
                 ),
@@ -452,6 +454,7 @@ impl Db {
                         display: text(&row, 2),
                         disabled: !text(&row, 3).eq_ignore_ascii_case("no"),
                         quota: u64::try_from(storage).ok().filter(|quota| *quota > 0),
+                        identity_quota: optional_num(&row, 5).map(identity_quota),
                         aliases: Vec::new(),
                     }
                 },
@@ -507,15 +510,24 @@ fn user_record(row: &Row) -> UserRecord {
 }
 
 fn num(row: &Row, index: usize) -> i64 {
+    optional_num(row, index).unwrap_or(0)
+}
+
+fn optional_num(row: &Row, index: usize) -> Option<i64> {
     match row.as_ref(index) {
-        Some(Value::Int(value)) => *value,
-        Some(Value::UInt(value)) => i64::try_from(*value).unwrap_or(i64::MAX),
+        None | Some(Value::NULL) => None,
+        Some(Value::Int(value)) => Some(*value),
+        Some(Value::UInt(value)) => Some(i64::try_from(*value).unwrap_or(i64::MAX)),
         Some(Value::Bytes(bytes)) => std::str::from_utf8(bytes)
             .ok()
-            .and_then(|text| text.parse().ok())
-            .unwrap_or(0),
-        _ => 0,
+            .and_then(|text| text.parse().ok()),
+        _ => None,
     }
+}
+
+/// `aliase` is how many extra addresses the group allows. Stalwart counts the account address too.
+fn identity_quota(aliase: i64) -> u32 {
+    u32::try_from(aliase).unwrap_or(0).saturating_add(1)
 }
 
 fn text(row: &Row, index: usize) -> String {
@@ -549,4 +561,16 @@ fn missing_table(error: &mysql::Error) -> bool {
 
 fn sql_error(error: mysql::Error) -> Error {
     Error::Connection(error.to_string())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::identity_quota;
+
+    #[test]
+    fn alias_limit_includes_the_account_address() {
+        assert_eq!(identity_quota(5), 6);
+        assert_eq!(identity_quota(0), 1);
+        assert_eq!(identity_quota(-1), 1);
+    }
 }

@@ -469,6 +469,7 @@ impl JobCtx {
             size: None,
             items: None,
             quota: None,
+            identity_quota: None,
             disabled,
             password: PasswordSource::None,
         })

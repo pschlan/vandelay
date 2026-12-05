@@ -43,12 +43,15 @@ pub struct ResourceExtras {
 pub struct PrincipalExtras {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub resource: Option<ResourceExtras>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub max_identities: Option<u32>,
 }
 
 impl PrincipalExtras {
-    fn of(kind: &PrincipalKind) -> PrincipalExtras {
+    fn of(principal: &Principal) -> PrincipalExtras {
         PrincipalExtras {
-            resource: match kind {
+            max_identities: principal.identity_quota,
+            resource: match &principal.kind {
                 PrincipalKind::Resource {
                     kind,
                     capacity,
@@ -476,7 +479,7 @@ impl<'a> Recorder<'a, '_> {
             .items
             .map(|total| to_json(&ItemCounts { total }, "principals.item_counts"))
             .transpose()?;
-        let extras = to_json(&PrincipalExtras::of(&principal.kind), "principals.extras")?;
+        let extras = to_json(&PrincipalExtras::of(principal), "principals.extras")?;
         let values = (
             kind_code(&principal.kind),
             principal.address.as_str(),

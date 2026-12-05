@@ -189,11 +189,13 @@ pub enum Roles {
 pub struct Quotas {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub max_disk_quota: Option<u64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub max_email_identities: Option<u32>,
 }
 
 impl Quotas {
     pub fn is_empty(&self) -> bool {
-        self.max_disk_quota.is_none()
+        self.max_disk_quota.is_none() && self.max_email_identities.is_none()
     }
 }
 

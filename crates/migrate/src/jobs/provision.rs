@@ -520,6 +520,7 @@ impl SnapAccount {
             size: None,
             items: None,
             quota: snap.quota,
+            identity_quota: snap.identity_quota,
             disabled: snap.disabled,
             password: PasswordSource::None,
         })

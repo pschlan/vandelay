@@ -147,6 +147,7 @@ impl Source {
             }
             principal.disabled = account.disabled;
             principal.quota = account.quota;
+            principal.identity_quota = account.identity_quota;
             principal.password = PasswordSource::None;
             for alias in &account.aliases {
                 match EmailAddress::parse(alias) {
